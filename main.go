@@ -4,10 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 )
 
-// Event stores info about the user from JSON
+// Event stores info about the user from JSON GitHub API
 type Event struct {
 	Type      string `json:"type"`
 	CreatedAt string `json:"created_at"`
@@ -22,7 +21,7 @@ func main() {
 	client := &http.Client{}
 
 	// Divider for between content
-	divider := "----------------------------------------"
+	divider := "-----------------------------------"
 
 	// Get username from user input
 	fmt.Println("Enter user:")
@@ -35,19 +34,18 @@ func main() {
 	// Get response from API URL
 	resp, err := client.Get(eventKey)
 	if err != nil {
-		fmt.Print(err.Error())
-		os.Exit(1)
+		panic(err)
 	}
 
 	defer resp.Body.Close()
 
+	// Use the Event struct for events
 	var events []Event
 
 	// Get the body from response
 	err = json.NewDecoder(resp.Body).Decode(&events)
 	if err != nil {
-		fmt.Print(err.Error())
-		os.Exit(1)
+		panic(err)
 	}
 
 	// Print result
