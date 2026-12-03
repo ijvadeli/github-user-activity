@@ -1,15 +1,28 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 )
 
+// Event stores info about the user from JSON
+type Event struct {
+	Type      string `json:"type"`
+	CreatedAt string `json:"created_at"`
+
+	Repo struct {
+		Name string `json:"name"`
+	} `json:"repo"`
+}
+
 func main() {
 	// Create global client
 	client := &http.Client{}
+
+	// Divider for between content
+	divider := "----------------------------------------"
 
 	// Get username from user input
 	fmt.Println("Enter user:")
@@ -28,13 +41,20 @@ func main() {
 
 	defer resp.Body.Close()
 
+	var events []Event
+
 	// Get the body from response
-	body, err := io.ReadAll(resp.Body)
+	err = json.NewDecoder(resp.Body).Decode(&events)
 	if err != nil {
 		fmt.Print(err.Error())
 		os.Exit(1)
 	}
 
 	// Print result
-	fmt.Println(string(body))
+	for _, event := range events {
+		fmt.Println("=> Type:      ", event.Type)
+		fmt.Println("=> Created at:", event.CreatedAt)
+		fmt.Println("=> On:        ", event.Repo.Name)
+		fmt.Println(divider)
+	}
 }
